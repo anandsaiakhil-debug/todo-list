@@ -1,0 +1,333 @@
+/* ===================================================================
+   DESIGN TOKENS
+   These are CSS "variables" (like #define constants in C, or
+   `static final` fields in Java). We define them once, then reuse
+   them everywhere so the whole theme can change from one place.
+   :root = the <html> element, the top of the whole document.
+=================================================================== */
+:root {
+  --bg: #F6F5FC;
+  --surface: #FFFFFF;
+  --ink: #1F2333;
+  --muted: #6B6E85;
+  --border: #E4E2F3;
+
+  --accent: #6C5CE7;       /* primary violet - buttons, focus, progress */
+  --accent-ink: #FFFFFF;
+  --success: #00B894;      /* teal - completed tasks */
+  --danger: #FF6B6B;       /* coral - delete action */
+
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(46, 41, 78, 0.08);
+
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* Dark theme overrides. When <body> gets class="dark", these
+   variables replace the ones above. Same variable *names*,
+   different *values* — this is why the rest of the CSS never
+   needs to mention colors again once it uses var(--x). */
+body.dark {
+  --bg: #14151F;
+  --surface: #1D1F2E;
+  --ink: #EDEDF5;
+  --muted: #9A9CB5;
+  --border: #2C2E42;
+
+  --accent: #8B7CF6;
+  --accent-ink: #14151F;
+  --success: #2FE0B0;
+  --danger: #FF8080;
+
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* ===================================================================
+   RESET & BASE
+   * { box-sizing: border-box } makes width/height math predictable —
+   padding no longer adds to an element's total size.
+=================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ===================================================================
+   LAYOUT
+=================================================================== */
+.app {
+  width: 100%;
+  max-width: 480px;
+}
+
+.app-header { margin-bottom: 20px; }
+
+.app-header h1 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+  margin-bottom: 16px;
+}
+
+/* Signature element: a slim progress bar that visually fills up
+   as you complete tasks. Track = the grey channel, bar = the fill. */
+.progress-wrap {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%; /* JS updates this value directly */
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.stats {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.stats .dot { margin: 0 6px; }
+
+/* ===================================================================
+   FORM (Add task)
+=================================================================== */
+.task-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+#taskInput, .search-input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+#taskInput:focus, .search-input:focus {
+  border-color: var(--accent);
+}
+
+.btn-add {
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.btn-add:hover { opacity: 0.9; }
+.btn-add:active { transform: scale(0.96); }
+
+/* ===================================================================
+   TOOLBAR (search + filters)
+=================================================================== */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.filters {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ===================================================================
+   TASK LIST
+=================================================================== */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 12px;
+  box-shadow: var(--shadow);
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom checkbox circle */
+.task-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: white;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+.task-item.completed .task-check {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.task-text {
+  flex: 1;
+  font-size: 15px;
+  word-break: break-word;
+  cursor: text;
+}
+.task-item.completed .task-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+/* Inline edit input (hidden by default, shown when editing) */
+.task-edit-input {
+  flex: 1;
+  font-size: 15px;
+  font-family: var(--font-body);
+  border: none;
+  border-bottom: 1.5px solid var(--accent);
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+  padding: 2px 0;
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--muted);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.icon-btn:hover { background: var(--bg); }
+.icon-btn.delete:hover { color: var(--danger); }
+.icon-btn.edit:hover { color: var(--accent); }
+
+/* ===================================================================
+   EMPTY STATE & FOOTER
+=================================================================== */
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 30px 10px;
+  display: none; /* JS toggles this to 'block' when list is empty */
+}
+
+.app-footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-clear {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.btn-clear:hover { color: var(--danger); }
+
+/* ===================================================================
+   THEME TOGGLE BUTTON (fixed corner)
+=================================================================== */
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* ===================================================================
+   RESPONSIVE: small phones
+=================================================================== */
+@media (max-width: 380px) {
+  .app-header h1 { font-size: 26px; }
+  .task-form { flex-direction: column; }
+  .btn-add { width: 100%; }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+  This file is the SKELETON of the page.
+  Think of HTML like the .h layout of your UI: it just declares
+  "what exists" (boxes, buttons, text) but has no logic in it,
+  the same way a struct definition has no behavior.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List</title>
+
+  <!-- Google Fonts: like #include-ing an external library, but for fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+
+  <!-- Link our external stylesheet, same idea as linking a .h file -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Toggle for light/dark mode, sits in the corner -->
+  <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle light/dark mode">
+    🌙
+  </button>
+
+  <main class="app">
+    <!-- HEADER: title + live progress bar (the "signature" visual) -->
+    <header class="app-header">
+      <h1>Today's List</h1>
+      <p class="subtitle">Small tasks, done one at a time.</p>
+
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <!-- Stats: total tasks vs completed tasks -->
+      <div class="stats">
+        <span id="totalCount">0 total</span>
+        <span class="dot">•</span>
+        <span id="completedCount">0 completed</span>
+      </div>
+    </header>
+
+    <!-- FORM: adding a new task. We use a <form> so pressing Enter submits it for free -->
+    <form id="taskForm" class="task-form">
+      <input
+        id="taskInput"
+        type="text"
+        placeholder="What needs doing?"
+        autocomplete="off"
+        maxlength="120"
+      />
+      <button type="submit" class="btn-add" aria-label="Add task">Add</button>
+    </form>
+
+    <!-- SEARCH bar -->
+    <div class="toolbar">
+      <input
+        id="searchInput"
+        type="text"
+        class="search-input"
+        placeholder="Search tasks..."
+        autocomplete="off"
+      />
+
+      <!-- FILTER buttons: All / Active / Completed -->
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+        <button class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+    </div>
+
+    <!-- The list itself. JS will fill this <ul> with <li> items -->
+    <ul id="taskList" class="task-list"></ul>
+
+    <!-- Shown when there are zero tasks matching the current filter/search -->
+    <p id="emptyState" class="empty-state">No tasks yet — add your first one above ✨</p>
+
+    <!-- Footer: clear completed -->
+    <footer class="app-footer">
+      <button id="clearCompleted" class="btn-clear">Clear completed</button>
+    </footer>
+  </main>
+
+  <!-- Link our JS file at the END of body so the DOM exists before script runs -->
+  <script src="script.js"></script>
+</body>
+</html>
